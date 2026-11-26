@@ -3,6 +3,8 @@ import {
     AddProductVariantOperationSchema,
     DeleteProductVariantOperation,
     DeleteProductVariantOperationSchema,
+    ModifyProductVariantPriceOperation,
+    ModifyProductVariantPriceOperationSchema,
     UpdateProductVariantOperation,
     UpdateProductVariantOperationSchema,
     UpsertProductVariantOperation,
@@ -120,5 +122,38 @@ describe('Mass Operations - Product Variant', {}, async () => {
     it('rejects a delete variant operation without sku', () => {
         const invalid = { intent: 'product/variant/delete' };
         expect(DeleteProductVariantOperationSchema.safeParse(invalid).success).toBe(false);
+    });
+
+    it.each([0, 0.5, 0.99, 1, 19.99])('accepts a modify variant price operation with price %s', (price) => {
+        const operation: ModifyProductVariantPriceOperation = {
+            intent: 'product/variant/price/modify',
+            sku: 'sku-1',
+            priceVariantIdentifier: 'default',
+            price,
+        };
+        expect(ModifyProductVariantPriceOperationSchema.safeParse(operation)).toEqual({
+            success: true,
+            data: operation,
+        });
+    });
+
+    it('rejects a modify variant price operation with a negative price', () => {
+        const invalid = {
+            intent: 'product/variant/price/modify',
+            sku: 'sku-1',
+            priceVariantIdentifier: 'default',
+            price: -1,
+        };
+        expect(ModifyProductVariantPriceOperationSchema.safeParse(invalid).success).toBe(false);
+    });
+
+    it('rejects a modify variant price operation with a non-numeric price', () => {
+        const invalid = {
+            intent: 'product/variant/price/modify',
+            sku: 'sku-1',
+            priceVariantIdentifier: 'default',
+            price: '0.5',
+        };
+        expect(ModifyProductVariantPriceOperationSchema.safeParse(invalid).success).toBe(false);
     });
 });

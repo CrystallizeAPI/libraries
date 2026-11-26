@@ -15,7 +15,7 @@ export type ModifyProductVariantStockInput = z.infer<typeof ModifyProductVariant
 export const ModifyProductVariantPriceInputSchema = z.object({
     sku: z.string().min(1),
     priceVariantIdentifier: z.string().min(1),
-    price: z.number().min(1),
+    price: z.number().min(0),
 });
 export type ModifyProductVariantPriceInput = z.infer<typeof ModifyProductVariantPriceInputSchema>;
 
